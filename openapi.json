@@ -4,6 +4,28 @@
       "AdjustedStrategyEconomics": {
         "description": "One strategy's economics recomputed with the vision scan's total\nrefurb cost substituted for the rate-card figure `strategy_projections`\nwas built with.\n\nComputed by re-running the SAME BRRR/Flip/EDC calc functions as\n`workers/services/strategy_projection_service.py` (direct import — no\nreimplementation), so these numbers stay formula-identical to the\nfleet-wide projections; only the refurb cost input differs.\n\n`source` distinguishes which cost drove the recompute: 'vision_scan' =\nthe raw AI scan total; 'user_adjusted' = the caller passed\n`override_refurb_cost_mid` (the ledger's user-edited total). Value\nprecedence across the refurb surfaces: user-adjusted > vision-scan >\nrate-card.",
         "properties": {
+          "end_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Value"
+          },
+          "money_left_in": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Money Left In"
+          },
           "monthly_profit": {
             "anyOf": [
               {
@@ -14,6 +36,17 @@
               }
             ],
             "title": "Monthly Profit"
+          },
+          "net_profit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Net Profit"
           },
           "refurb_cost": {
             "title": "Refurb Cost",
@@ -7094,7 +7127,7 @@
               }
             ],
             "default": "3.5",
-            "description": "Insurance cost multiplier vs standard BTL (3-5x typical)",
+            "description": "Deprecated and ignored: insurance is insurance_percentage of the price. Accepted so older clients keep working; it changes no figure.",
             "title": "Enhanced Insurance Multiplier"
           },
           "hmo_license_cost": {
@@ -7343,7 +7376,7 @@
               }
             ],
             "default": "500.0",
-            "description": "Annual safety compliance costs (fire doors, alarms, etc.)",
+            "description": "Deprecated and ignored: it changes no figure. Put safety costs in maintenance or refurbishment_costs.",
             "title": "Safety Compliance Annual"
           },
           "sourcing_fee": {
@@ -7837,7 +7870,7 @@
             "title": "Deposit Amount"
           },
           "enhanced_insurance_cost_monthly": {
-            "description": "Monthly enhanced insurance cost (GBP)",
+            "description": "Always 0: kept for older clients. Insurance is insurance_cost_monthly.",
             "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "Enhanced Insurance Cost Monthly",
             "type": "string"
@@ -8805,6 +8838,17 @@
           "estimated_property_appreciation": {
             "title": "Estimated Property Appreciation",
             "type": "number"
+          },
+          "first_year_principal_repaid": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Year Principal Repaid"
           },
           "gross_yield": {
             "title": "Gross Yield",
@@ -18535,6 +18579,18 @@
             "description": "Pets are allowed",
             "title": "Pet Friendly"
           },
+          "photos_members_only": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "True when this listing has left the market and its photos, floor plans and tours were withheld from a non-paying viewer (app/services/off_market_photos)",
+            "title": "Photos Members Only"
+          },
           "planning_data_enriched": {
             "default": false,
             "description": "Has planning data been fetched from UK Planning Data API",
@@ -18772,6 +18828,18 @@
             },
             "title": "Price History",
             "type": "array"
+          },
+          "price_implausible": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "True for a home for sale under GBP 10,000 that is not an auction lot, land, a non-dwelling type or a commercial listing: a rent typed into the sale price (app/services/implausible_sale_price.py). Show 'Price looks wrong'; never Pursue. Sent only when true.",
+            "title": "Price Implausible"
           },
           "price_note": {
             "anyOf": [
@@ -28038,6 +28106,22 @@
             "title": "Notes",
             "type": "array"
           },
+          "official_rents": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Official area rent figures for the subject's bedroom band (ONS private rents, Scottish Government market rents, VOA rental-market-area figures), each with its area, period and basis. Context beside the estimate, never an input to it. Empty when none cover the area; null when not looked up.",
+            "title": "Official Rents"
+          },
           "price_per_sqft": {
             "anyOf": [
               {
@@ -28846,7 +28930,7 @@
               }
             ],
             "default": "500.0",
-            "description": "Annual short-term let license cost (Scotland 2025 requirement)",
+            "description": "Annual short-term let licence cost (GBP). Deducted from cash flow, net and cash yield and ROI; shown as its own line, outside total_operating_costs.",
             "title": "License Cost Annual"
           },
           "location": {
@@ -29393,7 +29477,7 @@
             "title": "Legal Fees"
           },
           "license_cost_annual": {
-            "description": "Annual license cost (GBP)",
+            "description": "Annual licence cost (GBP), already deducted from the cash flow, yields and ROI",
             "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "License Cost Annual",
             "type": "string"
@@ -30467,6 +30551,299 @@
           "bmv_percent"
         ],
         "title": "SmallPropertyCardData",
+        "type": "object"
+      },
+      "SocialHousingArea": {
+        "properties": {
+          "asylum_dispersal_people": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asylum Dispersal People"
+          },
+          "dispersal_area": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dispersal Area"
+          },
+          "supported_housing_net_rent_weekly": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supported Housing Net Rent Weekly"
+          },
+          "supported_housing_units": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supported Housing Units"
+          }
+        },
+        "title": "SocialHousingArea",
+        "type": "object"
+      },
+      "SocialHousingCouncil": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "ons_code": {
+            "title": "Ons Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ons_code"
+        ],
+        "title": "SocialHousingCouncil",
+        "type": "object"
+      },
+      "SocialHousingDemand": {
+        "properties": {
+          "figure": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Figure"
+          },
+          "figure_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Figure Label"
+          },
+          "level": {
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "unknown"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "required": [
+          "level"
+        ],
+        "title": "SocialHousingDemand",
+        "type": "object"
+      },
+      "SocialHousingFitResponse": {
+        "properties": {
+          "area": {
+            "$ref": "#/components/schemas/SocialHousingArea"
+          },
+          "council": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SocialHousingCouncil"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lha_area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lha Area"
+          },
+          "planning_source": {
+            "title": "Planning Source",
+            "type": "string"
+          },
+          "property_id": {
+            "title": "Property Id",
+            "type": "string"
+          },
+          "sources": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SocialHousingSource"
+            },
+            "title": "Sources",
+            "type": "object"
+          },
+          "strategies": {
+            "$ref": "#/components/schemas/SocialHousingStrategies"
+          }
+        },
+        "required": [
+          "property_id",
+          "planning_source",
+          "strategies",
+          "area",
+          "sources"
+        ],
+        "title": "SocialHousingFitResponse",
+        "type": "object"
+      },
+      "SocialHousingSource": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "published": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "title": "SocialHousingSource",
+        "type": "object"
+      },
+      "SocialHousingStrategies": {
+        "properties": {
+          "exempt_accommodation": {
+            "$ref": "#/components/schemas/SocialHousingStrategy"
+          },
+          "supported_living": {
+            "$ref": "#/components/schemas/SocialHousingStrategy"
+          },
+          "temporary_accommodation": {
+            "$ref": "#/components/schemas/SocialHousingStrategy"
+          }
+        },
+        "required": [
+          "supported_living",
+          "exempt_accommodation",
+          "temporary_accommodation"
+        ],
+        "title": "SocialHousingStrategies",
+        "type": "object"
+      },
+      "SocialHousingStrategy": {
+        "properties": {
+          "basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basis"
+          },
+          "checks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "demand": {
+            "$ref": "#/components/schemas/SocialHousingDemand"
+          },
+          "fit": {
+            "enum": [
+              "strong",
+              "possible",
+              "no"
+            ],
+            "title": "Fit",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "reference_income_monthly": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Income Monthly"
+          },
+          "risks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Risks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "fit",
+          "reasons",
+          "demand",
+          "risks",
+          "checks"
+        ],
+        "title": "SocialHousingStrategy",
         "type": "object"
       },
       "SoldHistoryResponse": {
@@ -37197,6 +37574,18 @@
             ],
             "description": "Date when price last changed",
             "title": "Price Changed Date"
+          },
+          "price_implausible": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "True for a home for sale under GBP 10,000 that is not an auction lot, land, a non-dwelling type or a commercial listing: a rent typed into the sale price (app/services/implausible_sale_price.py). Show 'Price looks wrong'; never Pursue. Sent only when true.",
+            "title": "Price Implausible"
           },
           "price_note": {
             "anyOf": [
@@ -44263,6 +44652,25 @@
             }
           },
           {
+            "description": "One-off description search token, applied on top of the scanner's criteria",
+            "in": "query",
+            "name": "requirements_search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "One-off description search token, applied on top of the scanner's criteria",
+              "title": "Requirements Search"
+            }
+          },
+          {
             "in": "query",
             "name": "user_id",
             "required": false,
@@ -44399,6 +44807,25 @@
               ],
               "description": "Runtime AI verdict filter: pursue, watch (repeatable)",
               "title": "Verdict"
+            }
+          },
+          {
+            "description": "One-off description search token, applied on top of the scanner's criteria",
+            "in": "query",
+            "name": "requirements_search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "One-off description search token, applied on top of the scanner's criteria",
+              "title": "Requirements Search"
             }
           },
           {
@@ -45336,6 +45763,25 @@
               ],
               "description": "Runtime AI verdict filter: pursue, watch (repeatable)",
               "title": "Verdict"
+            }
+          },
+          {
+            "description": "One-off description search token, applied on top of the scanner's criteria",
+            "in": "query",
+            "name": "requirements_search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "One-off description search token, applied on top of the scanner's criteria",
+              "title": "Requirements Search"
             }
           },
           {
@@ -48879,6 +49325,350 @@
             "schema": {
               "title": "Lg Id",
               "type": "string"
+            }
+          },
+          {
+            "description": "Min years owned",
+            "in": "query",
+            "name": "min_ownership_years",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Min years owned",
+              "title": "Min Ownership Years"
+            }
+          },
+          {
+            "description": "Min motivation score",
+            "in": "query",
+            "name": "min_motivation_score",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Min motivation score",
+              "title": "Min Motivation Score"
+            }
+          },
+          {
+            "description": "Min gross yield %",
+            "in": "query",
+            "name": "min_yield",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Min gross yield %",
+              "title": "Min Yield"
+            }
+          },
+          {
+            "description": "Serial investors only",
+            "in": "query",
+            "name": "serial_investment_only",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Serial investors only",
+              "title": "Serial Investment Only"
+            }
+          },
+          {
+            "description": "Underwater properties only",
+            "in": "query",
+            "name": "underwater_only",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Underwater properties only",
+              "title": "Underwater Only"
+            }
+          },
+          {
+            "description": "Probate-matched leads only",
+            "in": "query",
+            "name": "probate_only",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Probate-matched leads only",
+              "title": "Probate Only"
+            }
+          },
+          {
+            "description": "Company-owned properties only",
+            "in": "query",
+            "name": "company_owned_only",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company-owned properties only",
+              "title": "Company Owned Only"
+            }
+          },
+          {
+            "description": "Owned by a company in distress only",
+            "in": "query",
+            "name": "distressed_company_only",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Owned by a company in distress only",
+              "title": "Distressed Company Only"
+            }
+          },
+          {
+            "description": "Comma-separated SIC codes of the owning company (any of)",
+            "in": "query",
+            "name": "sic_codes",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated SIC codes of the owning company (any of)",
+              "title": "Sic Codes"
+            }
+          },
+          {
+            "description": "Silent-pull minimum confidence tier: gold, silver, bronze",
+            "in": "query",
+            "name": "silently_pulled_min_tier",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Silent-pull minimum confidence tier: gold, silver, bronze",
+              "title": "Silently Pulled Min Tier"
+            }
+          },
+          {
+            "description": "FREEHOLD or LEASEHOLD",
+            "in": "query",
+            "name": "tenure",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "FREEHOLD or LEASEHOLD",
+              "title": "Tenure"
+            }
+          },
+          {
+            "description": "Only leads with images",
+            "in": "query",
+            "name": "has_images_only",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only leads with images",
+              "title": "Has Images Only"
+            }
+          },
+          {
+            "description": "Min historic sales count",
+            "in": "query",
+            "name": "min_historic_sales",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 10,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Min historic sales count",
+              "title": "Min Historic Sales"
+            }
+          },
+          {
+            "description": "Min last sold price",
+            "in": "query",
+            "name": "min_price",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Min last sold price",
+              "title": "Min Price"
+            }
+          },
+          {
+            "description": "Max last sold price",
+            "in": "query",
+            "name": "max_price",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Max last sold price",
+              "title": "Max Price"
+            }
+          },
+          {
+            "description": "Min bedrooms",
+            "in": "query",
+            "name": "min_bedrooms",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Min bedrooms",
+              "title": "Min Bedrooms"
+            }
+          },
+          {
+            "description": "Max bedrooms",
+            "in": "query",
+            "name": "max_bedrooms",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Max bedrooms",
+              "title": "Max Bedrooms"
+            }
+          },
+          {
+            "description": "Comma-separated property types",
+            "in": "query",
+            "name": "property_types",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated property types",
+              "title": "Property Types"
+            }
+          },
+          {
+            "description": "Comma-separated classifications: hot,warm,standard,low",
+            "in": "query",
+            "name": "lead_classifications",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated classifications: hot,warm,standard,low",
+              "title": "Lead Classifications"
             }
           },
           {
@@ -57287,6 +58077,25 @@
             }
           },
           {
+            "description": "One-off description search token; replaces use_requirements",
+            "in": "query",
+            "name": "requirements_search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "One-off description search token; replaces use_requirements",
+              "title": "Requirements Search"
+            }
+          },
+          {
             "description": "ISO datetime ceiling for stable pagination",
             "in": "query",
             "name": "listed_before",
@@ -61529,6 +62338,74 @@
         ]
       }
     },
+    "/api/v1/properties/{property_id}/social-housing-fit": {
+      "get": {
+        "operationId": "get_property_social_housing_fit_api_v1_properties__property_id__social_housing_fit_get",
+        "parameters": [
+          {
+            "description": "Property UUID or external listing id",
+            "in": "path",
+            "name": "property_id",
+            "required": true,
+            "schema": {
+              "description": "Property UUID or external listing id",
+              "title": "Property Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "user_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SocialHousingFitResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such property, or the feature is off"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "Bearer Token": []
+          }
+        ],
+        "summary": "Get Property Social Housing Fit",
+        "tags": [
+          "Properties"
+        ]
+      }
+    },
     "/api/v1/properties/{property_id}/strategy-tags": {
       "get": {
         "operationId": "get_property_strategy_tags_api_v1_properties__property_id__strategy_tags_get",
@@ -62133,6 +63010,18 @@
               "description": "Internal property UUID",
               "title": "Property Id",
               "type": "string"
+            }
+          },
+          {
+            "description": "Also return official_rents: the official area rent figures for the subject's bedroom band, as context beside the estimate.",
+            "in": "query",
+            "name": "include_official_rents",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Also return official_rents: the official area rent figures for the subject's bedroom band, as context beside the estimate.",
+              "title": "Include Official Rents",
+              "type": "boolean"
             }
           },
           {

@@ -1256,6 +1256,47 @@
           }
         },
         {
+          "name": "Get Property Social Housing Fit",
+          "request": {
+            "description": "Get Property Social Housing Fit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "properties",
+                ":property_id",
+                "social-housing-fit"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "user_id",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/api/v1/properties/:property_id/social-housing-fit",
+              "variable": [
+                {
+                  "description": "Property UUID or external listing id",
+                  "key": "property_id",
+                  "value": "<property_id>"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "Get Property Strategy Tags",
           "request": {
             "description": "Get Property Strategy Tags",
@@ -3002,6 +3043,12 @@
                   "description": "Apply the caller's saved requirements (Pro)",
                   "disabled": true,
                   "key": "use_requirements",
+                  "value": ""
+                },
+                {
+                  "description": "One-off description search token; replaces use_requirements",
+                  "disabled": true,
+                  "key": "requirements_search",
                   "value": ""
                 },
                 {
@@ -7497,6 +7544,12 @@
                   "description": "Internal property UUID",
                   "disabled": false,
                   "key": "property_id",
+                  "value": ""
+                },
+                {
+                  "description": "Also return official_rents: the official area rent figures for the subject's bedroom band, as context beside the estimate.",
+                  "disabled": true,
+                  "key": "include_official_rents",
                   "value": ""
                 },
                 {
@@ -12155,6 +12208,12 @@
                   "value": "['']"
                 },
                 {
+                  "description": "One-off description search token, applied on top of the scanner's criteria",
+                  "disabled": true,
+                  "key": "requirements_search",
+                  "value": ""
+                },
+                {
                   "description": "",
                   "disabled": true,
                   "key": "user_id",
@@ -12362,6 +12421,120 @@
                 "counts"
               ],
               "query": [
+                {
+                  "description": "Min years owned",
+                  "disabled": true,
+                  "key": "min_ownership_years",
+                  "value": ""
+                },
+                {
+                  "description": "Min motivation score",
+                  "disabled": true,
+                  "key": "min_motivation_score",
+                  "value": ""
+                },
+                {
+                  "description": "Min gross yield %",
+                  "disabled": true,
+                  "key": "min_yield",
+                  "value": ""
+                },
+                {
+                  "description": "Serial investors only",
+                  "disabled": true,
+                  "key": "serial_investment_only",
+                  "value": ""
+                },
+                {
+                  "description": "Underwater properties only",
+                  "disabled": true,
+                  "key": "underwater_only",
+                  "value": ""
+                },
+                {
+                  "description": "Probate-matched leads only",
+                  "disabled": true,
+                  "key": "probate_only",
+                  "value": ""
+                },
+                {
+                  "description": "Company-owned properties only",
+                  "disabled": true,
+                  "key": "company_owned_only",
+                  "value": ""
+                },
+                {
+                  "description": "Owned by a company in distress only",
+                  "disabled": true,
+                  "key": "distressed_company_only",
+                  "value": ""
+                },
+                {
+                  "description": "Comma-separated SIC codes of the owning company (any of)",
+                  "disabled": true,
+                  "key": "sic_codes",
+                  "value": ""
+                },
+                {
+                  "description": "Silent-pull minimum confidence tier: gold, silver, bronze",
+                  "disabled": true,
+                  "key": "silently_pulled_min_tier",
+                  "value": ""
+                },
+                {
+                  "description": "FREEHOLD or LEASEHOLD",
+                  "disabled": true,
+                  "key": "tenure",
+                  "value": ""
+                },
+                {
+                  "description": "Only leads with images",
+                  "disabled": true,
+                  "key": "has_images_only",
+                  "value": ""
+                },
+                {
+                  "description": "Min historic sales count",
+                  "disabled": true,
+                  "key": "min_historic_sales",
+                  "value": ""
+                },
+                {
+                  "description": "Min last sold price",
+                  "disabled": true,
+                  "key": "min_price",
+                  "value": ""
+                },
+                {
+                  "description": "Max last sold price",
+                  "disabled": true,
+                  "key": "max_price",
+                  "value": ""
+                },
+                {
+                  "description": "Min bedrooms",
+                  "disabled": true,
+                  "key": "min_bedrooms",
+                  "value": ""
+                },
+                {
+                  "description": "Max bedrooms",
+                  "disabled": true,
+                  "key": "max_bedrooms",
+                  "value": ""
+                },
+                {
+                  "description": "Comma-separated property types",
+                  "disabled": true,
+                  "key": "property_types",
+                  "value": ""
+                },
+                {
+                  "description": "Comma-separated classifications: hot,warm,standard,low",
+                  "disabled": true,
+                  "key": "lead_classifications",
+                  "value": ""
+                },
                 {
                   "description": "",
                   "disabled": true,
@@ -12852,6 +13025,12 @@
                   "value": "['']"
                 },
                 {
+                  "description": "One-off description search token, applied on top of the scanner's criteria",
+                  "disabled": true,
+                  "key": "requirements_search",
+                  "value": ""
+                },
+                {
                   "description": "",
                   "disabled": true,
                   "key": "user_id",
@@ -12897,6 +13076,12 @@
                   "disabled": true,
                   "key": "verdict",
                   "value": "['']"
+                },
+                {
+                  "description": "One-off description search token, applied on top of the scanner's criteria",
+                  "disabled": true,
+                  "key": "requirements_search",
+                  "value": ""
                 },
                 {
                   "description": "",
