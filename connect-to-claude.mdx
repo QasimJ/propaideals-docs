@@ -8,11 +8,11 @@ queries our data directly and reasons over the results — no copying figures
 between tabs.
 
 <Info>
-**Free to try.** Every account includes 200 credits a month, no card required.
+**Free to try.** Every account includes 50 credits a month, no card required.
 A full working-up of one property — search it, value it, pull the comparables,
-then fetch the full report — costs 14 credits, so the free allowance covers
-roughly **14 complete property analyses a month**. See
-[what the free credits buy](#what-the-free-200-credits-buy-you) for the
+then fetch the full report — costs about 30 credits, so the free allowance covers
+**one complete property analysis a month**. See
+[what the free credits buy](#what-the-free-50-credits-buy-you) for the
 arithmetic.
 </Info>
 
@@ -24,6 +24,7 @@ arithmetic.
 | "What's that worth, and what would it rent for?" | `value_property` |
 | "Show me the comparable sales backing that" | `get_comparables` |
 | "How is the M1 market performing?" | `get_area_market` |
+| "What is planned in NR1?" | `get_area_pipeline` |
 | "Is this a good deal?" | `score_deal` |
 | "What has it sold for before, and which strategies does it fit?" | `get_property_details` |
 | "Give me everything on this property" | `get_property_report` |
@@ -144,39 +145,39 @@ stops further access; tokens are short-lived and expire on their own.
 ## Credit costs per tool
 
 Discovery is free — listing the tools never costs anything. Each tool call
-costs the sum of the underlying REST endpoints it fans out to (REST and MCP
-share one cost table, so there is nothing separate to learn):
+costs the sum of the REST endpoints it maps to. Searches are the exception:
+`search_properties` costs 1 credit for every 10 listings returned (minimum 1):
 
 | Tool | Credits |
 |---|---|
-| `search_properties` | 1 |
+| `search_properties` | 1 per 10 listings |
 | `present_properties` | 1 |
 | `get_comparables` | 1 |
+| `get_area_pipeline` | 1 |
 | `value_property` | 2 |
 | `get_property_details` | 3 |
-| `get_area_market` | 4 |
 | `score_deal` | 5 |
-| `get_property_report` | 10 |
+| `get_property_report` | 25 |
+| `get_area_market` | 25 |
 
 Your usage is visible at [/dashboard/api](https://propaideals.co.uk/dashboard/api).
 When the monthly allowance runs out, Claude receives a clear message and stops
 calling the tools rather than failing silently.
 
-## What the free 200 credits buy you
+## What the free 50 credits buy you
 
 A typical full analysis of one property:
 
 | Step | Tool | Credits |
 |---|---|---|
-| Find the property | `search_properties` | 1 |
+| Find the property (20 listings) | `search_properties` | 2 |
 | Value it | `value_property` | 2 |
 | Check the comparable sales | `get_comparables` | 1 |
-| Pull the full report | `get_property_report` | 10 |
-| **Total per property** | | **14** |
+| Pull the full report | `get_property_report` | 25 |
+| **Total per property** | | **30** |
 
-200 credits ÷ 14 ≈ **14 complete property analyses a month, free**. Lighter
-usage stretches much further — an area check (`get_area_market`, 4 credits)
-fifty times a month fits inside the free allowance on its own.
+The free allowance covers **one complete property analysis a month**, or two
+area reports (`get_area_market`, 25 credits each) on their own.
 
 ## Plans
 
@@ -185,19 +186,19 @@ your account. Any plan below applies to both:
 
 | Plan | Credits / month |
 |---|---|
-| Free (£0, no card) | 200 |
+| Free (£0, no card) | 50 |
 | Starter (from £29/mo) | 2,500 |
 | Growth (from £59/mo) | 7,500 |
 | Advanced (£99/mo) | 20,000 |
 | Professional (£299/mo) | 100,000 |
 | Business (£999/mo) | 400,000 |
-| Starter **platform** subscriber (£29/mo) | 1,000 included |
-| Pro **platform** subscriber (£59/mo) | 5,000 included |
-| Max **platform** subscriber (£99/mo) | 10,000 included |
+| Starter **platform** subscriber (£29/mo) | 250 included |
+| Pro **platform** subscriber (£59/mo) | 1,000 included |
+| Max **platform** subscriber (£99/mo) | 3,000 included |
 
 If you already subscribe to a paid platform plan, MCP access is included — no
-separate API subscription needed. Starter includes 1,000 credits/month, Pro
-5,000, and Max 10,000. Sign in with the same account and it is picked up
+separate API subscription needed. Starter includes 250 credits/month, Pro
+1,000, and Max 3,000. Sign in with the same account and it is picked up
 automatically. The Starter and Growth API tiers are rolling out now
 and appear at checkout as they go live; Advanced is the plan previously sold
 as Starter. Full ladder: [Rate limits › Plan comparison](./rate-limits#plan-comparison).
@@ -245,9 +246,10 @@ from outside the platform (portal URLs, other APIs) will not resolve.
   reasoning; we do not bill you for a second model behind the scenes.
 - **One quota.** MCP calls and REST API calls draw from the same monthly
   allowance on your account, so there is nothing to reconcile between them.
-- **Costs are the REST costs.** Each tool's credit price is the sum of the
+- **Costs follow the REST costs.** Each tool's credit price is the sum of the
   [per-endpoint request costs](./rate-limits#request-cost-by-endpoint) of the
-  endpoints it wraps — a single cost table governs both surfaces.
+  endpoints it wraps, except `search_properties`, which is priced by the
+  listings it returns.
 
 For the REST API covering the same data, see the
 [Quickstart](./quickstart).

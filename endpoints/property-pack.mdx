@@ -8,10 +8,10 @@ description: One-call bundle returning valuation, deal score, motivation, sold h
 The property pack endpoint is a convenience bundle: a single call that returns the full analysis for one property — valuation, deal score, motivation, sold history, rental estimate, playbook tiers, and strategy scores — in one response. Each slice is the same object the corresponding atomic endpoint returns.
 
 **Required scope:** `market-data:read`
-**Cost:** 10 requests per call
+**Cost:** 25 requests per call
 
 <Note>
-The pack costs **10 requests**. It is cheaper and simpler than calling the seven atomic endpoints separately **only when you need most of the slices**. If you want just one or two slices, call the atomic endpoints — they cost 1–2 requests each.
+The pack costs **25 requests**. If you want just one or two slices, call the atomic endpoints — they cost 1–2 requests each.
 </Note>
 
 ## Get a property pack
@@ -123,7 +123,7 @@ const { data } = await res.json();
   },
   "meta": {
     "usage": {
-      "request_cost": 10,
+      "request_cost": 25,
       "monthly_used": 4837,
       "monthly_limit": 100000
     }

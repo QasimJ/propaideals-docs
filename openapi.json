@@ -39215,7 +39215,7 @@
       "name": "Prop AI Deals API support",
       "url": "https://docs.propaideals.co.uk"
     },
-    "description": "REST API for UK property data, market intelligence, investment analysis, and AI-powered search. Access 4.9M+ live and sold UK properties with PostGIS spatial search, BMV scoring, rental yields, HM Land Registry history, EPC certificates, planning + environmental constraints, and a multi-agent AI chat system.\n\n**Authentication:** send your key as `Authorization: Bearer paid_...`. A free tier (200 credits/month, no card) is issued instantly from the dashboard; paid plans start at GBP 29/month. Responses are wrapped in a `{ data, meta }` envelope. See https://docs.propaideals.co.uk for guides, rate limits, and error codes.",
+    "description": "REST API for UK property data, market intelligence, investment analysis, and AI-powered search. Access 4.9M+ live and sold UK properties with PostGIS spatial search, BMV scoring, rental yields, HM Land Registry history, EPC certificates, planning + environmental constraints, and a multi-agent AI chat system.\n\n**Authentication:** send your key as `Authorization: Bearer paid_...`. A free tier (50 credits/month, no card) is issued instantly from the dashboard; paid plans start at GBP 29/month. Responses are wrapped in a `{ data, meta }` envelope. See https://docs.propaideals.co.uk for guides, rate limits, and error codes.",
     "termsOfService": "https://propaideals.co.uk/terms",
     "title": "Prop AI Deals API",
     "version": "1.0.0"
@@ -39644,7 +39644,7 @@
     },
     "/api/v1/area-summary": {
       "get": {
-        "description": "Bundle (cost 10): asking prices + sold prices + demand + growth for an\narea in one call. Each slice is best-effort.",
+        "description": "Bundle (cost 25): asking prices + sold prices + demand + growth for an\narea in one call. Each slice is best-effort.",
         "operationId": "get_area_summary_api_v1_area_summary_get",
         "parameters": [
           {
@@ -62932,7 +62932,7 @@
     },
     "/api/v1/property-pack": {
       "get": {
-        "description": "Bundle (cost 10): valuation + deal score + motivation + sold history +\nrental estimate + playbook tiers + strategy scores in one call. Convenience\nover composing the atomic endpoints; each slice is best-effort.",
+        "description": "Bundle (cost 25): valuation + deal score + motivation + sold history +\nrental estimate + playbook tiers + strategy scores in one call. Convenience\nover composing the atomic endpoints; each slice is best-effort.",
         "operationId": "get_property_pack_api_v1_property_pack_get",
         "parameters": [
           {

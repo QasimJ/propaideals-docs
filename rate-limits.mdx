@@ -17,7 +17,7 @@ All limits are per **account** (not per IP, not per key). Your subscription buys
 
 | Plan | Price (GBP/mo) | Credits / month | Per-second | AI chats / month | Batch limit |
 |---|---|---|---|---|---|
-| **Free** | £0 — no card | 200 | 2 req/s | — | — |
+| **Free** | £0 — no card | 50 | 2 req/s | — | — |
 | **Starter** | from £29 | 2,500 | 5 req/s | — | — |
 | **Growth** | from £59 | 7,500 | 10 req/s | 25 | — |
 | **Advanced** | £99 | 20,000 | 10 req/s | 100 | 100 |
@@ -27,7 +27,7 @@ All limits are per **account** (not per IP, not per key). Your subscription buys
 
 A **credit** is one standard request; heavier endpoints consume more per call (see [request cost by endpoint](#request-cost-by-endpoint)).
 
-**There is a free tier.** Every account can create an API key on the Free plan — 200 credits a month at 2 req/s, no card required — with the `properties:read`, `market-data:read`, `areas:read`, and `epc:read` scopes. That covers listing search, valuations, comparables, sold prices, area statistics, and EPC lookups. AI chat is included from the Growth plan up; the Advanced plan and above add investment calculators, spatial search, planning / flood-risk / heritage data, and lead generators; Professional and Business additionally include `build-cost:read`. For any plan, the live scope list is always `GET /api/v1/api-billing/plans`.
+**There is a free tier.** Every account can create an API key on the Free plan — 50 credits a month at 2 req/s, no card required — with the `properties:read`, `market-data:read`, `areas:read`, and `epc:read` scopes. That covers listing search, valuations, comparables, sold prices, area statistics, and EPC lookups. AI chat is included from the Growth plan up; the Advanced plan and above add investment calculators, spatial search, planning / flood-risk / heritage data, and lead generators; Professional and Business additionally include `build-cost:read`. For any plan, the live scope list is always `GET /api/v1/api-billing/plans`.
 
 **Advanced is the plan previously sold as Starter.** Same £99 price, limits, and scopes — only the name changed when the £29 Starter and £59 Growth tiers were introduced. Existing subscriptions are unaffected.
 
@@ -109,9 +109,9 @@ Most endpoints cost **1 request** against your monthly quota. Some cost more:
 | 1 | Atomic data endpoints — `/prices`, `/sold-prices`, `/demand`, `/growth`, `/comparables`, `/sold-history`, `/rental-estimate`, `/playbook-tiers`, `/motivation-score`, plus most others |
 | 2 | `/valuation`, `/deal-score`, `/strategy-scores` |
 | 5 | `/ultimate-ai/*` (AI chat) |
-| 10 | `/property-pack`, `/area-summary` (convenience bundles) |
+| 25 | `/property-pack` (property report), `/area-summary` (area report) |
 
-The `X-Request-Cost` response header and `meta.usage.request_cost` tell you exactly what each call consumed. The bundles (`/property-pack`, `/area-summary`) cost 10 because they assemble several atomic endpoints in one call — only cheaper than fetching the slices individually when you need most of them.
+The `X-Request-Cost` response header and `meta.usage.request_cost` tell you exactly what each call consumed. The bundles (`/property-pack`, `/area-summary`) cost more because they assemble several atomic endpoints in one call. Call the atomic endpoints directly when you only need some of the slices.
 
 ### Service-level backpressure (`503`)
 

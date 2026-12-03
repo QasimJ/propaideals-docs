@@ -8,10 +8,10 @@ description: One-call bundle returning asking prices, sold prices, demand, and g
 The area summary endpoint is a convenience bundle: a single call that returns the full area picture for a postcode — asking prices, sold prices, demand, and growth — in one response. Each slice is the same object the corresponding atomic area endpoint returns.
 
 **Required scope:** `areas:read`
-**Cost:** 10 requests per call
+**Cost:** 25 requests per call
 
 <Note>
-The summary costs **10 requests**. It is cheaper and simpler than calling the four atomic area endpoints separately **only when you need most of the slices**. If you want just one slice, call the atomic endpoint directly.
+The summary costs **25 requests**. If you only want some of the slices, call the atomic area endpoints directly.
 </Note>
 
 ## Get an area summary
@@ -100,7 +100,7 @@ const { data } = await res.json();
   },
   "meta": {
     "usage": {
-      "request_cost": 10,
+      "request_cost": 25,
       "monthly_used": 4847,
       "monthly_limit": 100000
     }
