@@ -21,13 +21,17 @@ arithmetic.
 | Ask | Claude uses |
 |---|---|
 | "Find 2-bed flats under £250k in M1" | `search_properties` |
+| "Find homes reduced at least twice in M14" | `search_properties` (motivated-seller filters, paid plans) |
 | "What's that worth, and what would it rent for?" | `value_property` |
 | "Show me the comparable sales backing that" | `get_comparables` |
 | "How is the M1 market performing?" | `get_area_market` |
 | "What is planned in NR1?" | `get_area_pipeline` |
+| "What are today's top HMO deals in my areas?" | `get_top_deals` |
+| "What are the top flip deals in or around Manchester?" | `get_top_deals` |
 | "Is this a good deal?" | `score_deal` |
 | "What has it sold for before, and which strategies does it fit?" | `get_property_details` |
 | "Give me everything on this property" | `get_property_report` |
+| "Any flood, planning, EPC or tenure flags?" | `get_due_diligence` |
 | "Show me your shortlist with notes" | `present_properties` (interactive list in hosts that support MCP Apps) |
 
 The comparables are the part worth knowing about: every comparable carries a
@@ -42,6 +46,43 @@ Claude is told to treat them with caution when averaging, so a headline
 A draw that comes back entirely `supporting` is therefore a real answer about
 a hard-to-match subject, not an empty result.
 
+`get_top_deals` reads the Top deals list, refreshed nightly, for one strategy
+(`hmo`, `brrr`, `sa`, `flip` or `btl`), up to 10 homes a call, with your own
+areas first. Name a place and it reads only the deals in or around it: a town
+or city, or a postcode district such as `M1`, with a radius of 0 to 25 miles
+(10 if you give none). A place it does not recognise is refused, never
+answered with the national list, so ask again with the postcode district. One
+call reads at most the 60 districts nearest the place, and the answer says
+when a wide radius was cut to those.
+
+It also reads two more lists when you ask for them: the auction list (upcoming
+lots, each with the highest bid the strategy still works at) and the creative
+terms list (`plo` for lease options, `edc` for delayed completions).
+
+It follows the website's plan rule: Pro and above get the whole Top deals
+list, and Max gets the whole auction and creative terms lists; other plans get
+a fixed preview of three homes, the same whatever place you ask for, and on
+the free plan the preview shows the homes without their strategy figures.
+
+### Motivated sellers
+
+On a paid plan, `search_properties` can narrow an area to sellers likely to deal:
+homes reduced at least N times (`min_price_reduction_count`, 1 to 10) or cut in the
+last N days (`reduced_within_days`, 1 to 365), a sale that fell through
+(`sale_fell_through`, or within N days with `fell_through_within_days`), back on the
+market (`back_on_market`), on the market for a range of days (`min_days_on_market`,
+`max_days_on_market`), a change of estate agent (`agent_changed`), a switch to
+auction (`switched_to_auction`) and a seller motivation tier (`min_motivation_tier`:
+`low`, `moderate`, `high` or `very_high`). Where the website search has the same
+filter (times reduced, sale fell through, agent changed, back on market, days on
+market), the connector uses the same rule. Filters combine (a home must match all of
+them), and each listing comes back with `seller_signals`, so Claude can say why it
+matched. Days on market counts from the longer of the portal's figure and the time
+we have tracked the listing, so a relisted home does not read as new. A reduction
+count can occasionally run high, when the same cut was recorded twice; the date of
+the last cut is the firmer fact. On the free plan the filters return an error naming
+the plan, and nothing is searched.
+
 ## Manage your account from Claude
 
 When account actions are switched on for the connector, Claude can also work
@@ -49,25 +90,207 @@ inside **your own** PAID account: read and save properties, add them to your
 deal pipeline and move deals between stages, create and pause target scanners,
 unsave properties, update your preferences, read your portfolio, add portfolio
 properties and rent, import a listing from a
-URL, and create a property pack.
+URL, create a property pack, draft a letter to a property's owner, tell you
+what is new since a time, list off-market homes, keep your diary and work out a
+deal's numbers with our own calculators.
 
 | Ask | Claude uses |
 |---|---|
 | "What's in my pipeline?" | `get_my_pipeline` |
 | "What have I saved? What alerts do I have?" | `get_my_saved_properties`, `get_my_alerts` |
+| "What's new since yesterday?" | `get_whats_new` |
+| "Any off-market homes in my areas? Probate homes near Leeds? Stalled sales that fell through? Tenanted homes for sale near LS7?" | `get_off_market_deals` |
 | "Show my preferences / change my budget" | `get_my_preferences`, `update_my_preferences` |
 | "Save this one / unsave it" | `save_property`, `unsave_property` |
 | "Add it to my pipeline / move it to Negotiation" | `add_to_pipeline`, `move_deal_stage` |
+| "Save these notes to my deal" | `add_deal_note` |
+| "What's in my diary this week? Put a viewing in for Tuesday at 10" | `get_my_diary`, `add_diary_event` |
 | "Alert me to deals like this / pause that scanner" | `create_target_scanner`, `pause_target_scanner` |
 | "Import this Rightmove link" | `import_property_from_url` |
 | "What do I own?" | `get_my_portfolio` |
 | "Add this to my portfolio / update its rent" | `add_portfolio_property`, `update_portfolio_rent` |
 | "Make a pack for this property" | `create_property_pack` |
+| "Work out this BRRR / run the flip numbers and save it" | `run_deal_calculation` |
+| "Draft a letter to the owner of this one" | `draft_letter` |
 
 Account actions cost **no credits**, but they are rate limited. They only ever
 act on the account you signed in with, and what each one can do follows your
 plan, exactly as it does in the app. Sending email, sending from your inbox
 and broadcasting are never available from Claude.
+
+`draft_letter` drafts only. It returns the letter text, who it would be
+addressed to, what sending it would cost and anything that would stop it being
+sent as it is (the address has opted out, you wrote to the home in the last 180
+days, the home is part of an estate, or your sender details are incomplete). It
+never posts a letter, never uses a letter credit, takes no payment and stores
+nothing in your account. You review the letter and send it yourself from the
+property's page on the website.
+
+`get_whats_new` is how Claude catches you up, since it cannot notify you: new
+matches on your scanners, changes on the properties you have saved, and homes
+that joined the Top deals list in your own areas, since a time you name (24
+hours ago if you name none, never more than 30 days back). It marks nothing as
+seen. On a plan without the whole Top deals list it gives the count of new top
+deals only.
+
+`get_off_market_deals` searches every group on the website's off-market page,
+one `type` at a time (or `all`):
+
+- `motivated`: owners likely to sell. Add `probate_only` (with `motivated` or
+  `all`) for only the homes a probate notice matches; it is open where search
+  by description is open on your account.
+- `pulled`: silent pulls, homes withdrawn from sale with no sale recorded in
+  the last 120 days.
+- `distressed`: homes owned by a company that is insolvent or has overdue
+  accounts.
+- `stalled`: homes for sale whose sale has stalled (see `signal` below).
+- `tenanted`: homes for sale with tenants in place.
+- `short_lease`: homes for sale with a lease under 80 years.
+- `company_owned`: homes for sale owned by a company.
+- `auction_unsold`: homes unsold at auction in the last 12 months.
+- `hmo_licence`: an HMO licence ending within 12 months.
+- `overseas_owner`: homes owned by an overseas company.
+- `sourced`: deals listed by property sourcers.
+
+Without a place it covers the areas, budget and strategy on your investor
+profile. `place` (a town or city, a postcode district or a postcode) and
+`radius_miles` (up to 25) work with every type. Each home shows exactly what
+the off-market page shows you: the address as the page shows it, never an
+owner's, executor's or licence holder's name, an auction house or contact
+details. The six letter groups (`tenanted` to `overseas_owner`) may not be
+switched on for your account yet; the result says so. A list near a place or
+of probate homes counts towards the same hourly limit as search by description
+on the website. It never sends a letter:
+letters are sent from the website. Off-market homes are on Pro and Max.
+With type `stalled` you can pick one kind of stalled sale with `signal`:
+`fell_through` (a sale agreed then fell through in the last 120 days),
+`reduced_3` (the price reduced three or more times), `year_on_market` (a year
+or more on the market) or `agent_changed` (moved to a different estate agent).
+`signal` works only with type `stalled`. Stalled listings may not be switched
+on for your account yet; the result says so when they are not.
+
+`run_deal_calculation` uses our own BRRR, flip, HMO, serviced accommodation and
+assisted sale calculators, so Claude's figures match the website's. Buy to let
+is worked out on the website. It saves the calculation only when you ask.
+
+A diary entry Claude adds with `add_diary_event` ends with "Added by Claude"
+and notifies no one. It also shows in any calendar you have synced the diary to.
+
+### Sourcer CRM
+
+If you source deals for investors, Claude can also read and add to your own
+CRM: your investor list, enquiries, booked calls and sourced deals. Each tool
+follows your plan, as the CRM pages on the website do.
+
+| Ask | Claude uses |
+|---|---|
+| "Who is on my investor list?" | `get_my_investors` |
+| "Add this person to my investors" | `add_investor` |
+| "Note on Ann: she wants HMOs in Leeds" | `add_investor_note` |
+| "Ann's budget is now £250k, Leeds only" | `set_investor_criteria` |
+| "Any new enquiries? What calls are booked?" | `get_my_enquiries`, `get_my_bookings` |
+| "Draft a reply to Sam's enquiry and mark Ann's as closed" | `draft_enquiry_reply`, `update_enquiry_status` |
+| "What deals do I have live?" | `get_my_sourced_deals` |
+| "Write up 12 Acacia Avenue, Leeds as a deal for my website" | `prepare_deal_draft` |
+| "Which of my investors fit this deal?" | `find_investors_for_deal` |
+| "Any new seller leads? Mark that one contacted and remind me on Friday" | `get_my_seller_leads`, `update_seller_lead` |
+| "Make an owner proposal for 12 Acacia Road" | `create_owner_proposal` |
+| "Draft an email to my investors about it" | `draft_investor_email` |
+
+Claude never emails your investors. `add_investor` saves the person as a
+contact and sends no invitation: if you have a website, you invite them
+yourself with the Invite investor form on the Investors page.
+`draft_investor_email` saves a draft only. You review it and send it yourself
+from the Emails page. `draft_enquiry_reply` saves a draft only: press Reply on
+that enquiry on the Enquiries page, check the draft and send it yourself.
+An investor email can only include a deal that is on
+your website (`on_website` in `get_my_sourced_deals`). A note Claude adds to an
+investor is dated, marked as written by Claude and placed under your own
+notes, never over them. A team seat that cannot open the CRM on the website
+cannot use these tools either.
+
+Claude never publishes a deal. `prepare_deal_draft` saves it hidden, on your
+website only (never in Sourced deals or the public feed); it appears on your
+website only when you press Show on my site on the deal page. Photos are added
+there too.
+
+Claude can also work your seller leads and record what each investor is looking
+for. It never contacts an investor or a homeowner: a note it adds to a seller
+lead is dated and marked as written by Claude, and an owner proposal from
+`create_owner_proposal` is a PDF link, working for one hour, that you download
+and send yourself.
+
+### Your website
+
+If your plan includes a sourcer website (My website), Claude can read it and
+suggest better wording for it.
+
+| Ask | Claude uses |
+|---|---|
+| "How does my website read? What is left to set up?" | `get_my_website` |
+| "Suggest a sharper headline and FAQ for my website" | `propose_website_changes` |
+
+Claude never changes your website. `propose_website_changes` saves a
+suggestion, and nothing changes on your website until you apply it: open the
+Site tab of My website, where each change is shown beside what your website
+says now, and apply the ones you want or dismiss them. A new suggestion
+replaces an earlier one you have not reviewed yet.
+
+How it works, Services and the FAQ are each suggested as a whole section. If
+you edit one of them on your website after Claude suggested a new version,
+that part of the suggestion can no longer be applied, so your newer wording is
+never lost: apply the other changes without it, or ask Claude again.
+
+Claude can only suggest wording: the headline, the text under it, the button
+label, the About text, How it works, Services and the FAQ. Claude can see your
+website's address and whether it is published, but it cannot change either.
+To tell you what is left to set up, it also sees whether you have added a
+logo and how many live deals the website shows. Your contact details,
+figures, testimonials, images, links, booking settings and compliance details
+cannot be read or changed from Claude.
+
+## Recipes
+
+Four prompts you can paste into Claude as they are. Replace anything in square
+brackets. In apps that show a connector's prompts, the same four appear in the
+prompt menu under these names.
+
+### Morning five
+
+```text
+Morning five. Read my preferences, then get today's Top deals for my main strategy. My own areas come first. Pick the five best, score each one, and show them as a shortlist with one line on why each is worth a viewing and the first question to ask the agent. If my plan only shows a preview of the list, say so.
+```
+
+Uses: `get_my_preferences`, `get_top_deals`, `score_deal`, `present_properties`.
+
+### Before I offer
+
+```text
+Before I offer on [address and postcode]: find the listing, then give me its value, the comparable sales behind that value (leave out any you would not rely on and say why), the deal score and the due diligence flags for flood, planning, EPC and tenure. Finish with the highest offer you would make and your reasoning, and list anything the data could not confirm.
+```
+
+Uses: `search_properties`, `value_property`, `get_comparables`, `score_deal`, `get_due_diligence`.
+
+### Stalled listings sweep
+
+```text
+Stalled listings sweep for [postcode district or town]. Use the motivated-seller filters to search the area three times: homes reduced at least twice, homes back on the market after a sale fell through, and homes on the market for 120 days or more. If my plan does not include these filters, say so and stop. Check the ten most promising and say which signal each one matched. Rank them, then draft a letter to the owner for the best three. Drafts only: do not send anything. Show me each letter with the link where I review and send it myself.
+```
+
+Uses: `search_properties`, `get_property_details`, `draft_letter`.
+
+### Pipeline review
+
+```text
+Pipeline review. Read my pipeline and tell me what needs a follow-up this week: deals in negotiation or under offer, deals marked hot or high priority, and anything that has sat in one stage the longest. Suggest the next step for each. Do not move or change any deal unless I ask.
+```
+
+Uses: `get_my_pipeline`.
+
+The letters recipe only drafts. Claude cannot post a letter, use a letter credit
+or take a payment: you review each letter and send it yourself on the website.
+Morning five needs the Top deals list, and the three recipes that read your
+account need account actions switched on.
 
 ## Connect from claude.ai
 
@@ -154,8 +377,10 @@ costs the sum of the REST endpoints it maps to. Searches are the exception:
 | `present_properties` | 1 |
 | `get_comparables` | 1 |
 | `get_area_pipeline` | 1 |
+| `get_top_deals` | 1 |
 | `value_property` | 2 |
 | `get_property_details` | 3 |
+| `get_due_diligence` | 3 |
 | `score_deal` | 5 |
 | `get_property_report` | 25 |
 | `get_area_market` | 25 |

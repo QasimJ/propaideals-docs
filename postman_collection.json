@@ -937,6 +937,53 @@
           }
         },
         {
+          "name": "Get Property Comparables",
+          "request": {
+            "description": "Get comparable sold prices from all sources for on-demand property valuation.\n\nThis endpoint replaces the timeout-causing Rightmove sold enrichment worker job\nwith fresh, on-demand comparable data from multiple sources.\n\nData Sources (4 sources with deduplication):\n1. rightmove_property_details.nearby_sold_prices - Pre-filtered by Rightmove algorithm (BEST)\n2. zoopla_properties.historic_sales - Historic sales from Zoopla (UPRN-matched)\n3. rightmove_sold_prices - PostGIS bedroom-matched search (2.7M records, radius-based)\n4. zoopla_properties - PostGIS bedroom-matched search with last_sold_price\n\nFeatures:\n- Fresh data on every request (no stale pre-computed values)\n- Automatic deduplication across Rightmove and Zoopla sources\n- Combined statistics from all deduplicated sources\n- Radius search for bedroom-matched properties (±1 bedroom)\n- Property type grouping (flat, terraced, semi-detached, detached, bungalow)\n- Top 10 closest comparables from each source\n\nDeduplication Strategy:\n- Same price + sale_date + address = duplicate (best match)\n- Same price + sale_date = duplicate (good match)\n- Prioritizes first occurrence (Rightmove nearby → Zoopla historic → Rightmove bedroom → Zoopla bedroom)\n\nReturns:\n    Combined comparable data with median/average prices, individual comparables, and dedup count\n\nRows held back:\n- For some callers (signed out, a free plan, a trial without a card) the four source\n  lists hold at most three comparables in all, row fields only. The body then carries\n  `rows_withheld` (integer): how many comparables were held back. The summary figures\n  (counts, median, average, min and max) still describe every comparable.\n- A trial without a card also gets `card_required` beside it when rows were held back.\n- `rows_withheld` is absent for a caller whose lists are never cut (a paid plan).",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "properties",
+                ":property_id",
+                "comparables"
+              ],
+              "query": [
+                {
+                  "description": "Search radius in miles for bedroom-matched comparables",
+                  "disabled": true,
+                  "key": "radius_miles",
+                  "value": "1.0"
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "user_id",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/api/v1/properties/:property_id/comparables",
+              "variable": [
+                {
+                  "description": "",
+                  "key": "property_id",
+                  "value": "<property_id>"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "Get Property Features",
           "request": {
             "description": "Extract property features from database and description.\n\nOptional Authentication: Enhanced feature details for authenticated users.",
@@ -2112,53 +2159,6 @@
           }
         },
         {
-          "name": "Get ranked Land Registry comparable properties",
-          "request": {
-            "description": "Get similar properties from Land Registry ranked by similarity",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "method": "GET",
-            "url": {
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "properties",
-                ":property_id",
-                "comparables"
-              ],
-              "query": [
-                {
-                  "description": "Number of top comparables to return",
-                  "disabled": true,
-                  "key": "top_n",
-                  "value": "10"
-                },
-                {
-                  "description": "",
-                  "disabled": true,
-                  "key": "user_id",
-                  "value": ""
-                }
-              ],
-              "raw": "{{baseUrl}}/api/v1/properties/:property_id/comparables",
-              "variable": [
-                {
-                  "description": "Property UUID or external listing id",
-                  "key": "property_id",
-                  "value": "<property_id>"
-                }
-              ]
-            }
-          }
-        },
-        {
           "name": "Get yield calculation comparables",
           "request": {
             "description": "Returns the comparable rental properties used to calculate yield for a property.",
@@ -2890,6 +2890,60 @@
                   "value": ""
                 },
                 {
+                  "description": "Minimum plot size in acres (stated sizes only)",
+                  "disabled": true,
+                  "key": "min_plot_acres",
+                  "value": ""
+                },
+                {
+                  "description": "Maximum plot size in acres (stated sizes only)",
+                  "disabled": true,
+                  "key": "max_plot_acres",
+                  "value": ""
+                },
+                {
+                  "description": "Leave out listings stating overage",
+                  "disabled": true,
+                  "key": "no_overage",
+                  "value": ""
+                },
+                {
+                  "description": "Leave out listings stating a right of way",
+                  "disabled": true,
+                  "key": "no_right_of_way",
+                  "value": ""
+                },
+                {
+                  "description": "Listing states mains water",
+                  "disabled": true,
+                  "key": "mains_water",
+                  "value": ""
+                },
+                {
+                  "description": "Listing states mains electric",
+                  "disabled": true,
+                  "key": "mains_electric",
+                  "value": ""
+                },
+                {
+                  "description": "Listing states road frontage",
+                  "disabled": true,
+                  "key": "road_frontage",
+                  "value": ""
+                },
+                {
+                  "description": "Minimum plot area measured from the title outline",
+                  "disabled": true,
+                  "key": "min_title_plot_sqm",
+                  "value": ""
+                },
+                {
+                  "description": "Minimum plot width measured from the title outline",
+                  "disabled": true,
+                  "key": "min_plot_width_m",
+                  "value": ""
+                },
+                {
                   "description": "Auction properties only",
                   "disabled": true,
                   "key": "is_auction",
@@ -3457,6 +3511,36 @@
                   "description": "Only properties listed for sale AND rent at the same time (PLO signal)",
                   "disabled": true,
                   "key": "dual_listed",
+                  "value": ""
+                },
+                {
+                  "description": "Asking price reduced at least this many times (1 to 10)",
+                  "disabled": true,
+                  "key": "min_price_reduction_count",
+                  "value": ""
+                },
+                {
+                  "description": "A sale was agreed and then fell through",
+                  "disabled": true,
+                  "key": "sale_fell_through",
+                  "value": ""
+                },
+                {
+                  "description": "Sale fell through within the last N days",
+                  "disabled": true,
+                  "key": "fell_through_within_days",
+                  "value": ""
+                },
+                {
+                  "description": "The listing changed estate agent",
+                  "disabled": true,
+                  "key": "agent_changed",
+                  "value": ""
+                },
+                {
+                  "description": "Sold STC or under offer for at least N days (returns only those statuses)",
+                  "disabled": true,
+                  "key": "min_days_sale_agreed",
                   "value": ""
                 },
                 {
@@ -8462,6 +8546,45 @@
           }
         },
         {
+          "name": "Calculate assisted-sale metrics (standalone mode)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"agreed_price_to_vendor\": 0,\n  \"works_cost\": 0,\n  \"expected_sale_price\": 0,\n  \"vendor_split_pct\": 0\n}"
+            },
+            "description": "A sourcer agrees a price with the vendor, does the works, sells, and the surplus is split. 404 while ENABLE_ASSISTED_SALE_CALCULATOR is off.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "investment",
+                "calculate-assisted-sale",
+                "standalone"
+              ],
+              "raw": "{{baseUrl}}/api/v1/investment/calculate-assisted-sale/standalone"
+            }
+          }
+        },
+        {
           "name": "Calculate property flip metrics",
           "request": {
             "body": {
@@ -9321,6 +9444,53 @@
           }
         },
         {
+          "name": "One-page owner proposal for an assisted sale (PDF)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"agreed_price_to_vendor\": 0,\n  \"works_cost\": 0,\n  \"expected_sale_price\": 0,\n  \"vendor_split_pct\": 0\n}"
+            },
+            "description": "The assisted-sale request plus an optional owner name, property address and date. The figures are recomputed here, never taken from the client. Branded as the member's reports. 404 while ENABLE_ASSISTED_SALE_CALCULATOR is off; 422 when there is no surplus to share.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "investment",
+                "assisted-sale",
+                "vendor-proposal.pdf"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "user_id",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/api/v1/investment/assisted-sale/vendor-proposal.pdf"
+            }
+          }
+        },
+        {
           "name": "Post Manual Refurb Estimate",
           "request": {
             "body": {
@@ -9386,7 +9556,7 @@
         {
           "name": "Quick Investment Estimate",
           "request": {
-            "description": "Get a quick investment estimate without a specific property.\n\nUseful for general planning and budgeting.",
+            "description": "Get a quick investment estimate without a specific property.\n\nUseful for general planning and budgeting. There is no property row to look up,\nso this answers from the price alone (the old fake \"temp_...\" id hit a UUID column:\nSentry PROPERTYESTATE-3JN).",
             "header": [
               {
                 "key": "Accept",
@@ -9422,12 +9592,6 @@
                   "description": "Area name",
                   "disabled": false,
                   "key": "area",
-                  "value": ""
-                },
-                {
-                  "description": "",
-                  "disabled": true,
-                  "key": "user_id",
                   "value": ""
                 }
               ],
@@ -10451,6 +10615,48 @@
                 }
               ],
               "raw": "{{baseUrl}}/api/v1/market-intelligence/districts/metrics"
+            }
+          }
+        },
+        {
+          "name": "Get District Pipeline",
+          "request": {
+            "description": "Area \"What's coming\" planning roll-up for one district (full payload).\n\nSame entitlement as the district profile. 404 while ENABLE_AREA_PIPELINE is off.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "market-intelligence",
+                "districts",
+                ":postcode_district",
+                "pipeline"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "user_id",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/api/v1/market-intelligence/districts/:postcode_district/pipeline",
+              "variable": [
+                {
+                  "description": "",
+                  "key": "postcode_district",
+                  "value": "<postcode_district>"
+                }
+              ]
             }
           }
         },
